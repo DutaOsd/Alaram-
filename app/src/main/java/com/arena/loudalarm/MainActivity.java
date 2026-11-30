@@ -4,125 +4,116 @@ import android.Manifest;
 import android.app.AlarmManager;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.widget.Button;
 import android.widget.LinearLayout;
-import android.widget.Switch;
 import android.widget.TextView;
-import android.widget.TimePicker;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.materialswitch.SwitchMaterial;
+import com.google.android.material.timepicker.MaterialTimePicker;
+import com.google.android.material.timepicker.TimeFormat;
+
 import java.util.Calendar;
+import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
-    private TimePicker picker;
+    private int curHour;
+    private int curMinute;
+
+    private TextView timeDisplay;
     private LinearLayout daysRow;
-    private TextView status;
-    private Switch masterSwitch;
+    private TextView statusText;
+    private SwitchMaterial masterSwitch;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(24), dp(20), dp(20));
-        root.setBackgroundColor(0xFFFAFAFB);
+        curHour = Prefs.hour(this);
+        curMinute = Prefs.minute(this);
 
-        // --- judul
-        TextView title = new TextView(this);
-        title.setText("LoudAlarm");
-        title.setTextSize(26f);
-        title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setTextColor(0xFF12161F);
-        root.addView(title);
+        timeDisplay = findViewById(R.id.timeDisplay);
+        daysRow = findViewById(R.id.daysRow);
+        statusText = findViewById(R.id.statusText);
+        masterSwitch = findViewById(R.id.masterSwitch);
 
-        TextView sub = new TextView(this);
-        sub.setText("Alarm yang tetap berdering keras meski HP mode senyap");
-        sub.setTextSize(12.5f);
-        sub.setTextColor(0xFF6B7280);
-        sub.setPadding(0, dp(4), 0, dp(18));
-        root.addView(sub);
+        updateTimeDisplay();
+        timeDisplay.setOnClickListener(v -> showTimePicker());
+        findViewById(R.id.editTimeButton).setOnClickListener(v -> showTimePicker());
 
-        // --- jam
-        picker = new TimePicker(this);
-        picker.setIs24HourView(true);
-        picker.setHour(Prefs.hour(this));
-        picker.setMinute(Prefs.minute(this));
-        picker.setPadding(0, 0, 0, dp(8));
-        root.addView(picker);
-
-        // --- hari
-        daysRow = new LinearLayout(this);
-        daysRow.setOrientation(LinearLayout.HORIZONTAL);
-        daysRow.setPadding(0, dp(8), 0, dp(14));
-        root.addView(daysRow);
         renderDays();
 
-        // --- saklar utama
-        masterSwitch = new Switch(this);
-        masterSwitch.setText("  Aktifkan alarm");
-        masterSwitch.setTextSize(15f);
         masterSwitch.setChecked(Prefs.enabled(this));
         masterSwitch.setOnCheckedChangeListener((b, checked) -> {
-            Prefs.setTime(this, picker.getHour(), picker.getMinute());
+            Prefs.setTime(this, curHour, curMinute);
             Prefs.setEnabled(this, checked);
             AlarmScheduler.schedule(this);
             refreshStatus();
             if (checked) ensurePermissions();
         });
-        root.addView(masterSwitch, matchWrap());
 
-        // --- tombol tes
-        Button test = new Button(this);
-        test.setText("Tes dering sekarang");
-        test.setAllCaps(false);
-        test.setOnClickListener(v -> {
-            Prefs.setTime(this, picker.getHour(), picker.getMinute());
+        findViewById(R.id.testButton).setOnClickListener(v -> {
+            Prefs.setTime(this, curHour, curMinute);
             Intent svc = new Intent(this, AlarmService.class)
                     .setAction(AlarmService.ACTION_START);
             ContextCompat.startForegroundService(this, svc);
         });
-        root.addView(test, matchWrap());
 
-        // --- tombol izin
-        Button fix = new Button(this);
-        fix.setText("Buka pengaturan izin penting");
-        fix.setAllCaps(false);
-        fix.setOnClickListener(v -> openPermissionSettings());
-        root.addView(fix, matchWrap());
+        findViewById(R.id.fixButton).setOnClickListener(v -> openPermissionSettings());
 
-        // --- teks status
-        status = new TextView(this);
-        status.setTextSize(12f);
-        status.setTextColor(0xFF1F4E79);
-        status.setPadding(0, dp(16), 0, 0);
-        root.addView(status);
-
-        setContentView(root);
         refreshStatus();
         ensurePermissions();
+    }
+
+    /** Dialog pemilih jam modern (Material). */
+    private void showTimePicker() {
+        MaterialTimePicker picker = new MaterialTimePicker.Builder()
+                .setTimeFormat(TimeFormat.CLOCK_24H)
+                .setHour(curHour)
+                .setMinute(curMinute)
+                .setTitleText(getString(R.string.ui_pick_time))
+                .build();
+        picker.addOnPositiveButtonClickListener(v -> {
+            curHour = picker.getHour();
+            curMinute = picker.getMinute();
+            Prefs.setTime(this, curHour, curMinute);
+            updateTimeDisplay();
+            if (Prefs.enabled(this)) AlarmScheduler.schedule(this);
+            refreshStatus();
+        });
+        picker.show(getSupportFragmentManager(), "timePicker");
+    }
+
+    private void updateTimeDisplay() {
+        timeDisplay.setText(String.format(Locale.getDefault(), "%02d:%02d", curHour, curMinute));
     }
 
     private void renderDays() {
         daysRow.removeAllViews();
         for (int i = 0; i < 7; i++) {
             final int idx = i;
-            Button b = new Button(this);
+            MaterialButton b = new MaterialButton(this);
             b.setText(Prefs.dayLabel(i));
-            b.setTextSize(11f);
+            b.setTextSize(12f);
             b.setAllCaps(false);
-            b.setPadding(0, 0, 0, 0);
+            b.setCornerRadius(dp(14));
+            b.setStrokeWidth(0);
+            b.setElevation(0f);
+            b.setMinHeight(0);
+            b.setMinimumHeight(0);
             styleDay(b, Prefs.isDayOn(this, idx));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(46), 1f);
-            lp.setMargins(dp(2), 0, dp(2), 0);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(48), 1f);
+            lp.setMargins(dp(3), 0, dp(3), 0);
             b.setLayoutParams(lp);
             b.setOnClickListener(v -> {
                 Prefs.toggleDay(this, idx);
@@ -133,27 +124,28 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private void styleDay(Button b, boolean on) {
-        b.setBackgroundColor(on ? 0xFFFF3B30 : 0xFFE8EBF0);
-        b.setTextColor(on ? 0xFFFFFFFF : 0xFF4B5563);
+    private void styleDay(MaterialButton b, boolean on) {
+        b.setBackgroundTintList(ColorStateList.valueOf(
+                ContextCompat.getColor(this, on ? R.color.day_on_bg : R.color.day_off_bg)));
+        b.setTextColor(ContextCompat.getColor(this, on ? R.color.day_on_text : R.color.day_off_text));
     }
 
     private void reScheduleIfEnabled() {
-        Prefs.setTime(this, picker.getHour(), picker.getMinute());
+        Prefs.setTime(this, curHour, curMinute);
         if (Prefs.enabled(this)) AlarmScheduler.schedule(this);
         refreshStatus();
     }
 
     private void refreshStatus() {
         if (!Prefs.enabled(this)) {
-            status.setText("Alarm sedang nonaktif.\nNyalakan saklar di atas untuk mulai.");
+            statusText.setText("Alarm sedang nonaktif.\nNyalakan saklar di atas untuk mulai.");
             return;
         }
         Calendar t = AlarmScheduler.nextTrigger(this);
         long mins = Math.max(0, (t.getTimeInMillis() - System.currentTimeMillis()) / 60000L);
-        String kapan = String.format(java.util.Locale.getDefault(),
+        String kapan = String.format(Locale.getDefault(),
                 "%02d:%02d", Prefs.hour(this), Prefs.minute(this));
-        status.setText(String.format(java.util.Locale.getDefault(),
+        statusText.setText(String.format(Locale.getDefault(),
                 "⏰ Berikutnya: %s hari ini\n(%d menit lagi)", kapan, mins));
     }
 
@@ -200,18 +192,12 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         super.onPause();
-        Prefs.setTime(this, picker.getHour(), picker.getMinute());
+        Prefs.setTime(this, curHour, curMinute);
         if (Prefs.enabled(this)) AlarmScheduler.schedule(this);
         refreshStatus();
     }
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
-    }
-
-    private LinearLayout.LayoutParams matchWrap() {
-        return new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
     }
 }

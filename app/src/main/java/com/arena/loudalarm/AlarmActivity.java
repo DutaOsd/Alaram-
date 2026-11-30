@@ -27,29 +27,17 @@ public class AlarmActivity extends Activity {
         }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        TextView tv = new TextView(this);
-        String waktu = String.format("%02d:%02d", Prefs.hour(this), Prefs.minute(this));
-        tv.setText(waktu);
-        tv.setTextSize(72f);
-        tv.setTextColor(0xFFFFFFFF);
-        tv.setGravity(android.view.Gravity.CENTER);
+        setContentView(R.layout.activity_alarm);
 
-        Button stop = new Button(this);
-        stop.setText("MATIKAN ALARM");
-        stop.setTextSize(20f);
+        TextView tv = findViewById(R.id.alarmTime);
+        tv.setText(String.format("%02d:%02d", Prefs.hour(this), Prefs.minute(this)));
+
+        Button stop = findViewById(R.id.stopButton);
         stop.setOnClickListener(v -> {
             startService(new Intent(this, AlarmService.class)
                     .setAction(AlarmService.ACTION_STOP));
             finish();
         });
-
-        android.widget.LinearLayout root = new android.widget.LinearLayout(this);
-        root.setOrientation(android.widget.LinearLayout.VERTICAL);
-        root.setGravity(android.view.Gravity.CENTER);
-        root.setBackgroundColor(0xFF000000);
-        root.addView(tv, new android.widget.LinearLayout.LayoutParams(-1, 0, 2f));
-        root.addView(stop, new android.widget.LinearLayout.LayoutParams(-1, 0, 1f));
-        setContentView(root);
     }
 
     /** Tombol Back tidak boleh menutup alarm — harus ditekan tombolnya. */

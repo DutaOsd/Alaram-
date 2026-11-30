@@ -3,4 +3,19 @@
     <string name="app_name">LoudAlarm</string>
     <string name="channel_alarm">Alarm (maksimal)</string>
     <string name="channel_service">Layanan Alarm</string>
+
+    <!-- Teks UI -->
+    <string name="ui_subtitle">Alarm keras meski HP mode senyap</string>
+    <string name="ui_time_label">JAM ALARM</string>
+    <string name="ui_time_hint">Ketuk Ubah untuk mengganti jam</string>
+    <string name="ui_edit">Ubah</string>
+    <string name="ui_days_label">ULANGI SETIAP</string>
+    <string name="ui_days_hint">Pilih hari alarm berbunyi</string>
+    <string name="ui_enable">Aktifkan alarm</string>
+    <string name="ui_enable_desc">Bunyikan pada jam &amp; hari yang dipilih</string>
+    <string name="ui_test">Tes dering sekarang</string>
+    <string name="ui_fix">Buka pengaturan izin penting</string>
+    <string name="ui_pick_time">Pilih jam alarm</string>
+    <string name="ui_alarm_label">ALARM</string>
+    <string name="ui_stop">MATIKAN ALARM</string>
 </resources>
