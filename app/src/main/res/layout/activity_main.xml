@@ -201,7 +201,7 @@
         <!-- ===== Tombol aksi ===== -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/testButton"
-            style="@style/Widget.LoudAlarm.Button"
+            style="?attr/materialButtonStyle"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="20dp"
@@ -210,7 +210,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/fixButton"
-            style="@style/Widget.LoudAlarm.Button.Outlined"
+            style="?attr/materialButtonOutlinedStyle"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
