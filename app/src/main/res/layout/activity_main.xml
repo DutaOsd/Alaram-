@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorBackground"
+    android:background="?android:attr/colorBackground"
     android:fillViewport="true">
 
     <LinearLayout
@@ -206,6 +206,9 @@
             android:layout_height="56dp"
             android:layout_marginTop="20dp"
             android:text="@string/ui_test"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            app:cornerRadius="16dp"
             app:icon="@drawable/ic_play" />
 
         <com.google.android.material.button.MaterialButton
@@ -215,6 +218,9 @@
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
             android:text="@string/ui_fix"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            app:cornerRadius="16dp"
             app:icon="@drawable/ic_settings" />
 
         <!-- ===== Kartu status ===== -->
