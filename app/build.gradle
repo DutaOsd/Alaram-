@@ -1,0 +1,43 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.arena.loudalarm'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.arena.loudalarm"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+}
+
+// Proyek Java murni (tanpa plugin Kotlin) tidak punya penyelarasan stdlib otomatis.
+// appcompat 1.7.0 -> core 1.13.0 menarik kotlin-stdlib 1.8.22, tetapi lifecycle 2.6.2
+// menarik kotlinx-coroutines 1.6.4 -> kotlin-stdlib-jdk7/jdk8 1.6.21 (kelasnya dobel).
+// Solusi resmi JetBrains: samakan seluruh org.jetbrains.kotlin:kotlin-stdlib* ke satu versi.
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        if (requested.group == 'org.jetbrains.kotlin' && requested.name.startsWith('kotlin-stdlib')) {
+            useVersion('1.8.22')
+        }
+    }
+}

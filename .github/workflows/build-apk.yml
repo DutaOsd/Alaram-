@@ -1,0 +1,43 @@
+name: Build APK
+
+# Tidak perlu Android Studio. Cukup unggah folder ini ke GitHub,
+# APK dibuat otomatis oleh server GitHub (gratis), lalu diunduh dari tab Actions.
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Siapkan JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          # Cocokkan dengan compileSdk/targetSdk di app/build.gradle
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Siapkan Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Unggah APK sebagai Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LoudAlarm-APK
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
