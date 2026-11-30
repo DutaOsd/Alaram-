@@ -99,7 +99,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/editTimeButton"
-                        style="?attr/materialButtonTonalStyle"
+                        style="?attr/materialButtonFilledTonalStyle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/ui_edit"
