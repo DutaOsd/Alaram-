@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LoudAlarm</string>
+    <string name="channel_alarm">Alarm (maksimal)</string>
+    <string name="channel_service">Layanan Alarm</string>
+</resources>
