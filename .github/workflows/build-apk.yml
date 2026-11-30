@@ -33,7 +33,12 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          gradle assembleDebug --no-daemon --stacktrace > build.log 2>&1 || {
+            echo "::error::$(grep -A 12 'What went wrong' build.log | tr '\n' ' ~ ')"
+            echo "::error::$(grep -E 'error:|FAILED|Execution failed|Could not|Duplicate|e: |AAPT|not found' build.log | head -15 | tr '\n' ' ~ ')"
+            exit 1
+          }
 
       - name: Unggah APK sebagai Artifact
         uses: actions/upload-artifact@v4
