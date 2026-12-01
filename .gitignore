@@ -6,3 +6,10 @@ build/
 app/build/
 .DS_Store
 captures/
+
+# Artefak CV: PDF & DOCX hasil build tidak perlu masuk Git
+CV-ATS-*.pdf
+CV-ATS-*.docx
+
+# Python cache untuk skrip CV
+__pycache__/
